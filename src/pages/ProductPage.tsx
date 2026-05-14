@@ -1,33 +1,15 @@
-import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useGetProductByIdQuery } from "../features/products/productsApi";
-import { useAppDispatch } from "../app/hooks";
-import { addOne } from "../features/cart/cartSlice";
+import { ProductCartControls } from "../components/ProductCartControls";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { Spinner } from "../components/Spinner";
 
 export function ProductPage() {
   const { id } = useParams();
   const numId = Number(id);
-  const dispatch = useAppDispatch();
-  const [added, setAdded] = useState(false);
 
   const valid = Number.isFinite(numId) && numId > 0;
   const { data, isLoading, isError, error, refetch } = useGetProductByIdQuery(numId, { skip: !valid });
-
-  function handleAdd() {
-    if (!data) return;
-    dispatch(
-      addOne({
-        productId: data.id,
-        title: data.title,
-        price: data.price,
-        image: data.image,
-      })
-    );
-    setAdded(true);
-    window.setTimeout(() => setAdded(false), 2000);
-  }
 
   if (!valid) {
     return (
@@ -65,18 +47,21 @@ export function ProductPage() {
               </p>
             </div>
             <p className="mt-6 leading-relaxed text-ink/75">{data.description}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={handleAdd}
-                className="rounded-xl bg-ink px-6 py-3 text-sm font-semibold text-paper shadow hover:bg-ink/90"
+
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center">
+              <ProductCartControls
+                productId={data.id}
+                title={data.title}
+                price={data.price}
+                image={data.image}
+                size="lg"
+              />
+              <Link
+                to="/cart"
+                className="inline-flex h-12 items-center justify-center rounded-xl border border-mist bg-white px-6 text-sm font-semibold text-ink hover:border-ink/20 sm:h-[3.25rem]"
               >
-                Add to cart
-              </button>
-              <Link to="/cart" className="rounded-xl border border-mist bg-white px-6 py-3 text-sm font-semibold text-ink hover:border-ink/20">
                 View cart
               </Link>
-              {added ? <span className="text-sm text-sage">Added ✓</span> : null}
             </div>
           </div>
         </div>

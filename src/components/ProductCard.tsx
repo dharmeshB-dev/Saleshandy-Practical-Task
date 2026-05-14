@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { ProductCartControls } from "./ProductCartControls";
 import type { Product } from "../types";
 
 type Props = {
@@ -27,6 +28,15 @@ export function ProductCard({ product }: Props) {
             ★ {product.rating.rate.toFixed(1)} ({product.rating.count})
           </p>
         </div>
+
+        <ProductCartControls
+          productId={product.id}
+          title={product.title}
+          price={product.price}
+          image={product.image}
+          size="sm"
+          stopPropagation
+        />
       </div>
     </article>
   );
